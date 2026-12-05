@@ -1,0 +1,34 @@
+@startuml
+skinparam classAttributeIconSize 0
+package "Contracts" {
+  interface Resubmittable {
+    +resubmitScore(points, penalty) : int
+  }
+}
+package "Model" {
+  abstract class LearningTask {
+    -name : String
+    -completed : int
+    +{static} MAX_POINTS : int = 100
+    #LearningTask(name, completed)
+    +getName() : String
+    +getCompleted() : int
+    +markCompleted() : void
+    #checkPoints(points) : void
+    {abstract} +score(points) : int
+  }
+  class QuizTask { +score(points) : int }
+  class ProjectTask { +score(points) : int\n+resubmitScore(points, penalty) : int }
+  class ExamTask { +score(points) : int }
+}
+LearningTask <|-- QuizTask
+LearningTask <|-- ProjectTask
+LearningTask <|-- ExamTask
+Resubmittable <|.. ProjectTask
+note right of LearningTask
+  completed >= 0
+  0 <= points <= 100
+  score(points) in 0..100
+  state changes only via markCompleted()
+end note
+@enduml
